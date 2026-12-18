@@ -1,0 +1,7 @@
+build/
+results/
+*.o
+*.bin
+*.db
+__pycache__/
+.pytest_cache/
