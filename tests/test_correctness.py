@@ -59,3 +59,13 @@ def test_simd_matches_numpy(n, tile):
     args = ["--ti", str(tile), "--tj", str(tile), "--tk", str(tile), "--simd", "1"]
     A, B, C = run_bench(n, args)
     assert np.allclose(C, A @ B, atol=1e-3)
+
+
+@pytest.mark.parametrize("threads", [1, 2, 3, 4])
+@pytest.mark.parametrize("simd", [0, 1])
+def test_threads_match_numpy(threads, simd):
+    # 130 rows does not split evenly, so the last thread gets fewer rows
+    args = ["--ti", "16", "--tj", "32", "--tk", "32", "--simd", str(simd),
+            "--threads", str(threads)]
+    A, B, C = run_bench(130, args)
+    assert np.allclose(C, A @ B, atol=1e-3)

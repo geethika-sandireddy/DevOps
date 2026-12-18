@@ -12,6 +12,7 @@ struct Config {
     int order = 1;   // 0: inner loops i,j,k   1: inner loops i,k,j
     int unroll = 1;  // how many j (or k) steps one loop iteration does: 1, 2, 4 or 8
     int simd = 0;    // 1: use the AVX2 kernel (if the cpu has it)
+    int threads = 1; // how many threads share the rows of C
 };
 
 void gemm_naive(const float* A, const float* B, float* C, int n);
