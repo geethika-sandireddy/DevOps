@@ -4,12 +4,21 @@
 // All matrices are n x n, float, row major: element (i, j) is m[i * n + j]
 // C = A * B
 
+// the settings the tuner can change
+struct Config {
+    int ti = 32;     // tile size for i
+    int tj = 32;     // tile size for j
+    int tk = 32;     // tile size for k
+    int order = 1;   // 0: inner loops i,j,k   1: inner loops i,k,j
+};
+
 void gemm_naive(const float* A, const float* B, float* C, int n);
 
-// tiled version: work on small blocks (tiles) so the data stays in cache
-// order 0: inner loops are i, j, k  (k last, like a dot product)
-// order 1: inner loops are i, k, j  (j last, walks along a row of B and C)
-void gemm_tiled(const float* A, const float* B, float* C, int n,
-                int ti, int tj, int tk, int order);
+// computes rows i_begin .. i_end-1 of C using tiles
+void gemm_tiled_rows(const float* A, const float* B, float* C, int n,
+                     int i_begin, int i_end, const Config& cfg);
+
+// main entry point: runs the kernel with the given settings
+void gemm_run(const float* A, const float* B, float* C, int n, const Config& cfg);
 
 #endif

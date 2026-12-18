@@ -5,21 +5,23 @@
 
 // split the three loops into tiles. ti, tj, tk are the tile sizes for i, j, k.
 // The tile loops go outside and the normal loops work inside one tile.
-void gemm_tiled(const float* A, const float* B, float* C, int n,
-                int ti, int tj, int tk, int order) {
-    // C is added to, so it has to start at zero
-    memset(C, 0, sizeof(float) * n * n);
+void gemm_tiled_rows(const float* A, const float* B, float* C, int n,
+                     int i_begin, int i_end, const Config& cfg) {
+    int ti = cfg.ti, tj = cfg.tj, tk = cfg.tk, order = cfg.order;
 
-    for (int i0 = 0; i0 < n; i0 += ti) {
+    // C is added to, so these rows have to start at zero
+    memset(C + (size_t)i_begin * n, 0, sizeof(float) * (size_t)(i_end - i_begin) * n);
+
+    for (int i0 = i_begin; i0 < i_end; i0 += ti) {
         for (int k0 = 0; k0 < n; k0 += tk) {
             for (int j0 = 0; j0 < n; j0 += tj) {
-                int i_end = std::min(i0 + ti, n);
+                int i_stop = std::min(i0 + ti, i_end);
                 int k_end = std::min(k0 + tk, n);
                 int j_end = std::min(j0 + tj, n);
 
                 if (order == 0) {
                     // i, j, k
-                    for (int i = i0; i < i_end; i++) {
+                    for (int i = i0; i < i_stop; i++) {
                         for (int j = j0; j < j_end; j++) {
                             float sum = 0.0f;
                             for (int k = k0; k < k_end; k++) {
@@ -30,7 +32,7 @@ void gemm_tiled(const float* A, const float* B, float* C, int n,
                     }
                 } else {
                     // i, k, j
-                    for (int i = i0; i < i_end; i++) {
+                    for (int i = i0; i < i_stop; i++) {
                         for (int k = k0; k < k_end; k++) {
                             float a = A[i * n + k];
                             for (int j = j0; j < j_end; j++) {

@@ -54,6 +54,12 @@ int main(int argc, char** argv) {
         else if (strcmp(argv[a], "--tk") == 0 && a + 1 < argc) tk = atoi(argv[++a]);
     }
 
+    Config cfg;
+    cfg.ti = ti;
+    cfg.tj = tj;
+    cfg.tk = tk;
+    cfg.order = order;
+
     std::vector<float> A(n * n), B(n * n), C(n * n);
     fill_random(A, 1);
     fill_random(B, 2);
@@ -68,7 +74,7 @@ int main(int argc, char** argv) {
     for (int r = 0; r < repeats; r++) {
         auto start = std::chrono::steady_clock::now();
         if (ti == 0) gemm_naive(A.data(), B.data(), C.data(), n);
-        else gemm_tiled(A.data(), B.data(), C.data(), n, ti, tj, tk, order);
+        else gemm_run(A.data(), B.data(), C.data(), n, cfg);
         auto end = std::chrono::steady_clock::now();
         double ms = std::chrono::duration<double, std::milli>(end - start).count();
         times.push_back(ms);
