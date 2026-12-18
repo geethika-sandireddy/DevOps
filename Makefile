@@ -1,5 +1,13 @@
 CXX = g++
 CXXFLAGS = -O2 -std=c++17 -Wall -pthread
 
-all:
-	@echo "nothing to build yet"
+SRC = src/gemm_naive.cpp src/bench.cpp
+
+all: build/bench
+
+build/bench: $(SRC) src/gemm.h
+	mkdir -p build
+	$(CXX) $(CXXFLAGS) $(SRC) -o build/bench
+
+clean:
+	rm -rf build
