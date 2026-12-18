@@ -37,6 +37,7 @@ int main(int argc, char** argv) {
     int repeats = 5;
     int order = 1;
     int unroll = 1;
+    int simd = 0;
     int check = 1;
     const char* in_a = NULL;
     const char* in_b = NULL;
@@ -51,6 +52,7 @@ int main(int argc, char** argv) {
         else if (strcmp(argv[a], "--nocheck") == 0) check = 0;
         else if (strcmp(argv[a], "--order") == 0 && a + 1 < argc) order = atoi(argv[++a]);
         else if (strcmp(argv[a], "--unroll") == 0 && a + 1 < argc) unroll = atoi(argv[++a]);
+        else if (strcmp(argv[a], "--simd") == 0 && a + 1 < argc) simd = atoi(argv[++a]);
         else if (strcmp(argv[a], "--ti") == 0 && a + 1 < argc) ti = atoi(argv[++a]);
         else if (strcmp(argv[a], "--tj") == 0 && a + 1 < argc) tj = atoi(argv[++a]);
         else if (strcmp(argv[a], "--tk") == 0 && a + 1 < argc) tk = atoi(argv[++a]);
@@ -62,6 +64,7 @@ int main(int argc, char** argv) {
     cfg.tk = tk;
     cfg.order = order;
     cfg.unroll = unroll;
+    cfg.simd = simd;
 
     std::vector<float> A(n * n), B(n * n), C(n * n);
     fill_random(A, 1);
@@ -100,8 +103,8 @@ int main(int argc, char** argv) {
     double median = times[times.size() / 2];
     double gflops = 2.0 * n * n * n / (median * 1e6);
 
-    printf("n,ti,tj,tk,order,unroll,median_ms,min_ms,gflops,max_err\n");
-    printf("%d,%d,%d,%d,%d,%d,%.3f,%.3f,%.3f,%.6f\n", n, ti, tj, tk, order, unroll,
+    printf("n,ti,tj,tk,order,unroll,simd,median_ms,min_ms,gflops,max_err\n");
+    printf("%d,%d,%d,%d,%d,%d,%d,%.3f,%.3f,%.3f,%.6f\n", n, ti, tj, tk, order, unroll, simd,
            median, times[0], gflops, max_err);
     return 0;
 }
