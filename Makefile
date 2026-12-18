@@ -1,7 +1,7 @@
 CXX = g++
 CXXFLAGS = -O2 -std=c++17 -Wall -pthread
 
-SRC = src/gemm_naive.cpp src/bench.cpp
+SRC = src/gemm_naive.cpp src/gemm_tiled.cpp src/bench.cpp
 
 all: build/bench
 

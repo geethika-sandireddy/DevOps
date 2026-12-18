@@ -6,4 +6,8 @@
 
 void gemm_naive(const float* A, const float* B, float* C, int n);
 
+// tiled version: work on small blocks (tiles) so the data stays in cache
+void gemm_tiled(const float* A, const float* B, float* C, int n,
+                int ti, int tj, int tk);
+
 #endif
