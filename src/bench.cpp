@@ -19,11 +19,13 @@ static void fill_random(std::vector<float>& m, unsigned seed) {
 int main(int argc, char** argv) {
     int n = 256;
     int repeats = 5;
+    int order = 1;
     int ti = 0, tj = 0, tk = 0;  // 0 means use the naive version
 
     for (int a = 1; a < argc; a++) {
         if (strcmp(argv[a], "--n") == 0 && a + 1 < argc) n = atoi(argv[++a]);
         else if (strcmp(argv[a], "--repeats") == 0 && a + 1 < argc) repeats = atoi(argv[++a]);
+        else if (strcmp(argv[a], "--order") == 0 && a + 1 < argc) order = atoi(argv[++a]);
         else if (strcmp(argv[a], "--ti") == 0 && a + 1 < argc) ti = atoi(argv[++a]);
         else if (strcmp(argv[a], "--tj") == 0 && a + 1 < argc) tj = atoi(argv[++a]);
         else if (strcmp(argv[a], "--tk") == 0 && a + 1 < argc) tk = atoi(argv[++a]);
@@ -37,7 +39,7 @@ int main(int argc, char** argv) {
     for (int r = 0; r < repeats; r++) {
         auto start = std::chrono::steady_clock::now();
         if (ti == 0) gemm_naive(A.data(), B.data(), C.data(), n);
-        else gemm_tiled(A.data(), B.data(), C.data(), n, ti, tj, tk);
+        else gemm_tiled(A.data(), B.data(), C.data(), n, ti, tj, tk, order);
         auto end = std::chrono::steady_clock::now();
         double ms = std::chrono::duration<double, std::milli>(end - start).count();
         times.push_back(ms);
