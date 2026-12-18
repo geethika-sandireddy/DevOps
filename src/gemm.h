@@ -10,6 +10,7 @@ struct Config {
     int tj = 32;     // tile size for j
     int tk = 32;     // tile size for k
     int order = 1;   // 0: inner loops i,j,k   1: inner loops i,k,j
+    int unroll = 1;  // how many j (or k) steps one loop iteration does: 1, 2, 4 or 8
 };
 
 void gemm_naive(const float* A, const float* B, float* C, int n);

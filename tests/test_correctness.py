@@ -41,3 +41,13 @@ def test_tiled_matches_numpy(n, order, tile):
             "--order", str(order)]
     A, B, C = run_bench(n, args)
     assert np.allclose(C, A @ B, atol=1e-3)
+
+
+@pytest.mark.parametrize("order", [0, 1])
+@pytest.mark.parametrize("unroll", [1, 2, 4, 8])
+def test_unroll_matches_numpy(order, unroll):
+    # n = 101 is not a multiple of the unroll factor, so the leftover loop runs too
+    args = ["--ti", "32", "--tj", "32", "--tk", "32", "--order", str(order),
+            "--unroll", str(unroll)]
+    A, B, C = run_bench(101, args)
+    assert np.allclose(C, A @ B, atol=1e-3)
