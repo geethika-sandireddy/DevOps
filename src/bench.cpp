@@ -20,11 +20,13 @@ int main(int argc, char** argv) {
     int n = 256;
     int repeats = 5;
     int order = 1;
+    int check = 1;
     int ti = 0, tj = 0, tk = 0;  // 0 means use the naive version
 
     for (int a = 1; a < argc; a++) {
         if (strcmp(argv[a], "--n") == 0 && a + 1 < argc) n = atoi(argv[++a]);
         else if (strcmp(argv[a], "--repeats") == 0 && a + 1 < argc) repeats = atoi(argv[++a]);
+        else if (strcmp(argv[a], "--nocheck") == 0) check = 0;
         else if (strcmp(argv[a], "--order") == 0 && a + 1 < argc) order = atoi(argv[++a]);
         else if (strcmp(argv[a], "--ti") == 0 && a + 1 < argc) ti = atoi(argv[++a]);
         else if (strcmp(argv[a], "--tj") == 0 && a + 1 < argc) tj = atoi(argv[++a]);
@@ -45,11 +47,23 @@ int main(int argc, char** argv) {
         times.push_back(ms);
     }
 
+    // check the answer against the naive version so a fast but wrong kernel is caught
+    double max_err = 0.0;
+    if (check) {
+        std::vector<float> ref(n * n);
+        gemm_naive(A.data(), B.data(), ref.data(), n);
+        for (int i = 0; i < n * n; i++) {
+            double diff = fabs((double)ref[i] - (double)C[i]);
+            if (diff > max_err) max_err = diff;
+        }
+    }
+
     std::sort(times.begin(), times.end());
     double median = times[times.size() / 2];
     double gflops = 2.0 * n * n * n / (median * 1e6);
 
-    printf("n,median_ms,min_ms,gflops\n");
-    printf("%d,%.3f,%.3f,%.3f\n", n, median, times[0], gflops);
+    printf("n,ti,tj,tk,order,median_ms,min_ms,gflops,max_err\n");
+    printf("%d,%d,%d,%d,%d,%.3f,%.3f,%.3f,%.6f\n", n, ti, tj, tk, order,
+           median, times[0], gflops, max_err);
     return 0;
 }
