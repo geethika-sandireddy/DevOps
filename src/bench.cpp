@@ -16,16 +16,37 @@ static void fill_random(std::vector<float>& m, unsigned seed) {
     }
 }
 
+// read n*n floats from a binary file (used by the python tests)
+static bool read_matrix(const char* path, std::vector<float>& m) {
+    FILE* f = fopen(path, "rb");
+    if (!f) return false;
+    size_t got = fread(m.data(), sizeof(float), m.size(), f);
+    fclose(f);
+    return got == m.size();
+}
+
+static void write_matrix(const char* path, const std::vector<float>& m) {
+    FILE* f = fopen(path, "wb");
+    if (!f) return;
+    fwrite(m.data(), sizeof(float), m.size(), f);
+    fclose(f);
+}
+
 int main(int argc, char** argv) {
     int n = 256;
     int repeats = 5;
     int order = 1;
     int check = 1;
+    const char* in_a = NULL;
+    const char* in_b = NULL;
+    const char* out_c = NULL;
     int ti = 0, tj = 0, tk = 0;  // 0 means use the naive version
 
     for (int a = 1; a < argc; a++) {
         if (strcmp(argv[a], "--n") == 0 && a + 1 < argc) n = atoi(argv[++a]);
         else if (strcmp(argv[a], "--repeats") == 0 && a + 1 < argc) repeats = atoi(argv[++a]);
+        else if (strcmp(argv[a], "--in") == 0 && a + 2 < argc) { in_a = argv[++a]; in_b = argv[++a]; }
+        else if (strcmp(argv[a], "--out") == 0 && a + 1 < argc) out_c = argv[++a];
         else if (strcmp(argv[a], "--nocheck") == 0) check = 0;
         else if (strcmp(argv[a], "--order") == 0 && a + 1 < argc) order = atoi(argv[++a]);
         else if (strcmp(argv[a], "--ti") == 0 && a + 1 < argc) ti = atoi(argv[++a]);
@@ -36,6 +57,12 @@ int main(int argc, char** argv) {
     std::vector<float> A(n * n), B(n * n), C(n * n);
     fill_random(A, 1);
     fill_random(B, 2);
+    if (in_a) {
+        if (!read_matrix(in_a, A) || !read_matrix(in_b, B)) {
+            fprintf(stderr, "could not read input matrices\n");
+            return 1;
+        }
+    }
 
     std::vector<double> times;
     for (int r = 0; r < repeats; r++) {
@@ -57,6 +84,8 @@ int main(int argc, char** argv) {
             if (diff > max_err) max_err = diff;
         }
     }
+
+    if (out_c) write_matrix(out_c, C);
 
     std::sort(times.begin(), times.end());
     double median = times[times.size() / 2];
