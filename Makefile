@@ -21,3 +21,13 @@ clean:
 build/cache_sim: tools/cache_sim.cpp
 	mkdir -p build
 	$(CXX) $(CXXFLAGS) tools/cache_sim.cpp -o build/cache_sim
+
+test: all
+	python3 -m pytest -q tests
+
+# full grid at one matrix size, then compare search methods, then the real tuner
+tune: all
+	python3 tuner/collect.py --n 512
+	python3 tuner/compare.py --n 512
+	python3 tuner/tune.py --n 512
+	python3 scripts/report.py --n 512
