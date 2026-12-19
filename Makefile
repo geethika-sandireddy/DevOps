@@ -5,7 +5,7 @@ SRC = src/gemm_naive.cpp src/gemm_tiled.cpp src/gemm_run.cpp src/bench.cpp
 # the AVX2 file needs its own flags
 AVX_OBJ = build/gemm_avx2.o
 
-all: build/bench
+all: build/bench build/cache_sim
 
 build/gemm_avx2.o: src/gemm_avx2.cpp src/gemm.h
 	mkdir -p build
@@ -17,3 +17,7 @@ build/bench: $(SRC) $(AVX_OBJ) src/gemm.h
 
 clean:
 	rm -rf build
+
+build/cache_sim: tools/cache_sim.cpp
+	mkdir -p build
+	$(CXX) $(CXXFLAGS) tools/cache_sim.cpp -o build/cache_sim
