@@ -24,8 +24,8 @@ the same data is reused many times before it is evicted.
 Roughly so that the three tiles fit in cache: (ti*tk + tk*tj + ti*tj) * 4 bytes
 should be below the cache size (L1 is often 32 KB or 48 KB). But smaller is not
 always faster: very small tiles add loop overhead. That is why the project
-searches for the best size instead of guessing. (The cache simulator shows tile 8
-has the fewest misses, but it is not the fastest kernel.)
+searches for the best size instead of guessing. (On the machine where I tested, tile 8
+had the fewest simulated cache misses but was slower than tile 32. Check on your own.)
 
 **Q: What if n is not a multiple of the tile size?**
 `std::min` on the tile end handles the leftover edge. The tests use n = 100, 101,
@@ -108,8 +108,8 @@ model guided search with the same number of measurements. It also prints the ran
 correlation of the model on configs it never saw.
 
 **Q: Why predict log(time)?**
-Times range from about 1 ms to 15 ms or more, so a plain squared error would only
-care about the slowest configs. Log makes a 2x error count the same everywhere.
+Times differ by more than 10x between the best and worst configs, so a plain squared
+error would only care about the slowest configs. Log makes a 2x error count the same everywhere.
 
 **Q: Why rank correlation and not accuracy?**
 For tuning we only need the model to put good configs before bad ones, not predict
